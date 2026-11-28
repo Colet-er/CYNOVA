@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Client Portal — CYNOVA</title>
+  <link rel="icon" href="/img/logo-mark.png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/app.css">
+  <style>
+    .topbar { background: #fff; border-bottom: 1px solid var(--line); }
+    .topbar-inner { width: min(1200px, 100% - 32px); margin: auto; height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .topbar img { height: 34px; }
+    .wrap { width: min(1200px, 100% - 32px); margin: 24px auto 48px; }
+    .login { max-width: 420px; margin: 64px auto; }
+    .login h1 { margin-bottom: 6px; }
+    .layout { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: start; }
+    .layout .chat { height: calc(100vh - 140px); min-height: 480px; position: sticky; top: 20px; }
+    .side { display: grid; gap: 20px; }
+    .info dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; font-size: .9rem; }
+    .info dt { color: var(--muted); }
+    .info dd { margin: 0; color: var(--ink); font-weight: 500; }
+    .plan + .plan { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+    .plan-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+    .plan-sum div { background: var(--bg); border-radius: 10px; padding: 10px; }
+    .plan-sum small { display: block; color: var(--muted); font-size: .75rem; }
+    .plan-sum b { color: var(--ink); font-variant-numeric: tabular-nums; }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .layout .chat { position: static; height: 70vh; }
+      .plan-sum { grid-template-columns: 1fr 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="/"><img src="/img/logo-full.png" alt="CYNOVA"></a>
+    <div id="who" hidden><span class="mono small" id="who-ref"></span> <button class="btn btn-light btn-sm" id="logout">Sign out</button></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- Login -->
+  <section id="login" class="card login" hidden>
+    <h1>Client portal</h1>
+    <p class="muted">Enter the project reference and access code you got when you sent your inquiry.</p>
+    <form id="login-form" class="stack">
+      <label class="field">Project reference<input class="input mono" name="ref" placeholder="CYN-XXXXXX" required autocomplete="off"></label>
+      <label class="field">Access code<input class="input mono" name="code" placeholder="8-character code" required autocomplete="off"></label>
+      <div class="alert alert-error" id="login-error" hidden></div>
+      <button class="btn">Open my project</button>
+      <p class="small muted" style="margin:0">Don't have one yet? <a href="/#contact">Send us an inquiry</a>.</p>
+    </form>
+  </section>
+
+  <!-- Dashboard -->
+  <section id="app" class="layout" hidden>
+    <div class="chat">
+      <div class="chat-head">
+        <div><h2>Messages</h2><span class="small muted">Chat directly with the CYNOVA team</span></div>
+      </div>
+      <div class="chat-log" id="chat-log"></div>
+      <form class="chat-form" id="chat-form">
+        <textarea class="input" name="body" placeholder="Write a message…  (Enter to send)" maxlength="4000"></textarea>
+        <button class="btn">Send</button>
+      </form>
+    </div>
+
+    <div class="side">
+      <div class="card info">
+        <div class="card-head"><h2>Your project</h2><span id="p-status"></span></div>
+        <dl id="p-info"></dl>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Payments</h2></div>
+        <div id="plans"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="/js/common.js"></script>
+<script src="/js/track.js"></script>
+<script src="/js/portal.js"></script>
+</body>
+</html>
