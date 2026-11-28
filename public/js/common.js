@@ -77,7 +77,51 @@ window.CY = (function () {
     return close;
   }
 
+  /* ---------- loading skeletons (placeholders shaped like the content) */
+  var sk = {
+    line: function (w, h, style) {
+      return '<div class="sk sk-line" style="width:' + (w || '100%') + (h ? ';height:' + h + 'px' : '') + (style ? ';' + style : '') + '"></div>';
+    },
+    // Wraps a skeleton so screen readers announce loading
+    wrap: function (html) {
+      return '<div class="sk-wrap" aria-busy="true"><span class="sr-only" role="status">Loading…</span>' + html + '</div>';
+    },
+    head: function () {
+      return '<div class="page-head"><div>' + sk.line('210px', 26) + sk.line('300px', 12) + '</div></div>';
+    },
+    tiles: function (n) {
+      var out = '';
+      for (var i = 0; i < n; i++) out += '<div class="tile">' + sk.line('45%', 10) + sk.line('65%', 26, 'margin:10px 0') + sk.line('55%', 10) + '</div>';
+      return '<div class="tiles">' + out + '</div>';
+    },
+    rows: function (n, cols) {
+      var widths = ['18%', '26%', '14%', '12%', '16%', '10%', '8%'];
+      var out = '';
+      for (var r = 0; r < n; r++) {
+        out += '<div class="sk-row">';
+        for (var c = 0; c < cols; c++) out += sk.line(widths[c % widths.length], 12, 'flex:' + (c === 1 ? 2 : 1));
+        out += '</div>';
+      }
+      return out;
+    },
+    table: function (n, cols) {
+      return '<div class="card">' + sk.line('160px', 16, 'margin-bottom:14px') + sk.rows(n, cols) + '</div>';
+    },
+    chat: function () {
+      var sides = [['62%', 'start'], ['48%', 'end'], ['70%', 'start'], ['40%', 'end'], ['56%', 'start']];
+      return '<div class="sk-chat">' + sides.map(function (s) {
+        return '<div class="sk sk-bubble" style="width:' + s[0] + ';align-self:flex-' + s[1] + '"></div>';
+      }).join('') + '</div>';
+    },
+    kv: function (n) {
+      var out = '';
+      for (var i = 0; i < n; i++) out += '<dt>' + sk.line('80px', 12, 'margin:4px 0') + '</dt><dd>' + sk.line((110 + (i * 37) % 90) + 'px', 12, 'margin:4px 0') + '</dd>';
+      return out;
+    },
+  };
+
   return {
+    sk: sk,
     esc: esc, money: money, date: date, dateTime: dateTime, today: today, label: label, badge: badge,
     toast: toast, renderMessages: renderMessages, enterToSend: enterToSend, modal: modal,
     setCurrency: function (c) { if (c) currency = c; }

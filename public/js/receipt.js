@@ -126,8 +126,26 @@
       '</article>';
   }
 
+  /* ---------- loading skeleton: an empty receipt sheet */
+  function skeleton() {
+    var l = function (w, h, extra) {
+      return '<div class="sk sk-line" style="width:' + w + (h ? ';height:' + h + 'px' : '') + (extra ? ';' + extra : '') + '"></div>';
+    };
+    root.innerHTML =
+      '<article class="sheet loading" aria-busy="true"><span class="sr-only" role="status">Loading receipt…</span>' +
+        '<div class="accent"></div>' +
+        '<header class="top"><div>' + l('190px', 46) + l('120px') + l('170px') + '</div>' +
+          '<div style="display:flex;flex-direction:column;align-items:flex-end">' + l('230px', 24, 'margin-bottom:16px') + l('180px') + l('160px') + l('140px') + '</div></header>' +
+        '<section class="parties"><div>' + l('90px', 10) + l('170px', 18) + l('130px') + '</div><div>' + l('70px', 10) + l('200px', 18) + l('150px') + '</div></section>' +
+        l('100%', 38, 'border-radius:0') + l('100%', 50, 'margin-top:0;opacity:.55') +
+        '<section class="lower"><div>' + l('110px', 10) + l('70%') + l('62%') + l('75%') + l('100%', 54, 'margin-top:18px') + '</div>' +
+          '<div>' + l('100%', 56) + l('100%', 30) + l('100%', 30) + l('100%', 30) + '</div></section>' +
+      '</article>';
+  }
+
   /* ---------- load */
   async function load() {
+    skeleton();
     if (!id) return state('Receipt not found', 'This link is missing the receipt number.');
     var url, headers = {};
     if (isAdmin) {

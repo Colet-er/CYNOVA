@@ -32,13 +32,40 @@
     settings: renderSettings,
   };
 
+  // Placeholder shaped like each page, shown while its data loads
+  var sk = CY.sk;
+  function skeleton(name) {
+    var chatCard = '<div class="card">' + sk.line('140px', 16, 'margin-bottom:16px') + sk.chat() + '</div>';
+    var pages = {
+      dashboard: sk.head() + sk.tiles(4) +
+        '<div class="grid-dash" style="margin-top:0"><div class="card">' + sk.line('180px', 16) + sk.line('100%', 190, 'margin-top:16px;border-radius:10px') + '</div>' +
+        '<div class="card">' + sk.line('140px', 16, 'margin-bottom:10px') + sk.rows(5, 2) + '</div></div>' +
+        sk.table(4, 5),
+      inquiries: sk.head() + sk.table(8, 6),
+      inquiry: sk.head() + '<div class="detail"><div class="sk-wrap" style="animation:none">' +
+        '<div class="card"><dl class="kv">' + sk.kv(6) + '</dl></div>' + sk.table(3, 4) + '</div>' + chatCard + '</div>',
+      messages: sk.head() + '<div class="convos" style="height:auto"><div class="card" style="padding:6px 16px">' +
+        [1, 2, 3, 4, 5, 6].map(function () {
+          return '<div class="sk-row"><div class="sk sk-circle" style="width:36px;height:36px"></div><div style="flex:1">' + sk.line('60%', 12) + sk.line('85%', 10) + '</div></div>';
+        }).join('') + '</div>' + chatCard + '</div>',
+      payments: sk.head() + sk.tiles(4) + sk.table(4, 5) + sk.table(6, 7),
+    };
+    return pages[name] ? sk.wrap(pages[name]) : '';
+  }
+  function routeName() {
+    var first = (location.hash.slice(1) || 'dashboard').split('/')[0];
+    return routes[first] ? first : 'dashboard';
+  }
+
   function route() {
     clearTimers();
     document.body.classList.remove('nav-open');
     var parts = (location.hash.slice(1) || 'dashboard').split('/');
-    var name = routes[parts[0]] ? parts[0] : 'dashboard';
+    var name = routeName();
     var navName = name === 'inquiry' ? 'inquiries' : name;
     document.querySelectorAll('[data-nav]').forEach(function (a) { a.classList.toggle('active', a.dataset.nav === navName); });
+    var loading = skeleton(name);
+    if (loading) { view.innerHTML = loading; view.scrollTop = 0; }
     routes[name](parts[1]).catch(function (e) {
       if (e.message !== 'Not signed in') view.innerHTML = '<div class="alert alert-error">' + esc(e.message) + '</div>';
     });
@@ -414,6 +441,7 @@
     location.href = '/admin/login.html';
   };
 
+  view.innerHTML = skeleton(routeName()) || view.innerHTML; // while the session is checked
   api('/me').then(function (me) {
     CY.setCurrency(me.currency);
     document.getElementById('me').textContent = me.email;

@@ -25,12 +25,27 @@
 
   function showLogin(msg) {
     clearInterval(pollTimer);
-    $('app').hidden = true; $('who').hidden = true; $('login').hidden = false;
+    $('app').hidden = true; $('app').removeAttribute('aria-busy'); $('who').hidden = true; $('login').hidden = false;
     if (msg) { $('login-error').textContent = msg; $('login-error').hidden = false; }
+  }
+
+  function showSkeleton() {
+    var sk = CY.sk;
+    $('login').hidden = true; $('app').hidden = false; $('who').hidden = true;
+    $('app').setAttribute('aria-busy', 'true');
+    $('p-status').innerHTML = '';
+    $('p-info').innerHTML = sk.kv(5);
+    $('chat-log').innerHTML = sk.chat();
+    $('plans').innerHTML =
+      sk.line('55%', 16) + sk.line('35%', 11) + sk.line('100%', 8, 'margin:14px 0;border-radius:99px') +
+      '<div class="plan-sum">' + [1, 2, 3].map(function () { return '<div>' + sk.line('40%', 10) + sk.line('75%', 18) + '</div>'; }).join('') + '</div>' +
+      sk.rows(4, 4);
+    lastSig = ''; // chat log was replaced, so redraw messages when data arrives
   }
 
   async function open(c) {
     creds = { ref: c.ref.trim().toUpperCase(), code: c.code.trim().toUpperCase() };
+    showSkeleton();
     try {
       var cfg = await fetch('/api/config').then(function (r) { return r.json(); });
       CY.setCurrency(cfg.currency);
@@ -40,6 +55,7 @@
       return showLogin(e.status === 401 ? 'That reference and access code don\'t match. Please check and try again.' : 'Could not connect. Please try again.');
     }
     saveCreds(creds);
+    $('app').removeAttribute('aria-busy');
     $('login').hidden = true; $('app').hidden = false; $('who').hidden = false;
     $('who-ref').textContent = creds.ref;
     render();

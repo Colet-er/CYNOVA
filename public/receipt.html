@@ -108,6 +108,16 @@
       .stamp { display: none; }
     }
 
+    /* loading skeleton */
+    .sk { position: relative; overflow: hidden; background: #e7ecf4; border-radius: 6px; }
+    .sk::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent); animation: sk-shimmer 1.4s ease-in-out infinite; }
+    @keyframes sk-shimmer { to { transform: translateX(100%); } }
+    .sk-line { height: 12px; margin: 8px 0; }
+    .sheet.loading { min-height: 297mm; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    @media (prefers-reduced-motion: reduce) { .sk::after { display: none; } }
+
     @page { size: A4; margin: 0; }
     @media print {
       body { background: #fff; }
@@ -125,7 +135,7 @@
     </div>
   </div>
   <main id="root"></main>
-  <script src="/js/common.js"></script>
-  <script src="/js/receipt.js"></script>
+  <script src="/js/common.js?v=20261128b"></script>
+  <script src="/js/receipt.js?v=20261128b"></script>
 </body>
 </html>

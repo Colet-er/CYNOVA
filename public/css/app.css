@@ -106,3 +106,23 @@ tr.clickable:hover td { background: #f8fafc; }
   .grid-2 { grid-template-columns: 1fr; }
   .msg { max-width: 90%; }
 }
+
+/* ---------- loading skeletons */
+.sk { position: relative; overflow: hidden; background: #e7ecf4; border-radius: 8px; }
+.sk::after {
+  content: ''; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .7), transparent);
+  animation: sk-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes sk-shimmer { to { transform: translateX(100%); } }
+.sk-line { height: 12px; margin: 8px 0; }
+.sk-circle { border-radius: 50%; flex: none; }
+.sk-wrap { display: grid; gap: 18px; animation: sk-in .25s ease both; }
+@keyframes sk-in { from { opacity: 0; } }
+.sk-row { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.sk-row:last-child { border-bottom: 0; }
+.sk-row > .sk { margin: 0; }
+.sk-bubble { height: 46px; border-radius: 14px; margin: 0; }
+.sk-chat { display: flex; flex-direction: column; gap: 12px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .sk::after { display: none; } .sk-wrap { animation: none; } }

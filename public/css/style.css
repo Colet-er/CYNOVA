@@ -145,7 +145,31 @@ p { margin: 0 0 1em; }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .form-error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; padding: 10px 14px; border-radius: 10px; margin: 0; font-size: .92rem; }
 
-.success-card { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 40px; text-align: center; box-shadow: var(--shadow); }
+.success-card { position: relative; background: #fff; border-radius: 20px; padding: 40px 36px 32px; text-align: center; }
+.success-card h3 { margin: 0 0 8px; font-size: 1.4rem; color: var(--ink); }
+.success-card p { margin: 0; color: var(--text); }
+
+/* success pop-up */
+.success-modal { width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0; border: 0; border-radius: 20px; background: transparent; overflow: auto;
+  box-shadow: 0 30px 80px rgba(11, 22, 56, .35); animation: pop-in .28s cubic-bezier(.2, .9, .3, 1.2); }
+.success-modal::backdrop { background: rgba(11, 22, 56, .55); backdrop-filter: blur(4px); animation: fade-in .2s ease; }
+.success-modal.closing { animation: pop-out .18s ease forwards; }
+.success-modal.closing::backdrop { animation: fade-out .18s ease forwards; }
+.success-modal .check { animation: check-pop .45s .12s cubic-bezier(.2, .9, .3, 1.4) both; }
+.modal-x { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--soft); color: var(--muted); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.modal-x:hover { background: var(--line); color: var(--ink); }
+.success-card dl div { position: relative; }
+.copy { margin-top: 8px; border: 1px solid var(--line); background: #fff; color: var(--blue); border-radius: 999px; padding: .3em .9em; font: 600 .78rem/1.4 inherit; cursor: pointer; }
+.copy:hover { border-color: var(--blue); }
+.copy.done { background: #dcfce7; border-color: #bbf7d0; color: #15803d; }
+.success-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+body.modal-open { overflow: hidden; }
+@keyframes pop-in { from { opacity: 0; transform: translateY(16px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes pop-out { to { opacity: 0; transform: translateY(10px) scale(.96); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes check-pop { from { transform: scale(0); } }
+@media (prefers-reduced-motion: reduce) { .success-modal, .success-modal::backdrop, .success-modal .check { animation: none; } }
 .success-card .check { width: 56px; height: 56px; border-radius: 50%; background: #dcfce7; color: #15803d; font-size: 1.6rem; font-weight: 800; display: grid; place-items: center; margin: 0 auto 16px; }
 .success-card dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 22px 0; }
 .success-card dl div { background: var(--soft); border-radius: 12px; padding: 14px; }
@@ -193,3 +217,8 @@ p { margin: 0 0 1em; }
   .brand img { height: 32px; }
   .footer .muted { margin-left: 0; }
 }
+
+/* button loading spinner */
+.spinner { width: 1em; height: 1em; border: 2px solid rgba(255, 255, 255, .4); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 1.6s; } }

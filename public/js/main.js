@@ -30,6 +30,35 @@
     document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
   }
 
+  // Inquiry success pop-up
+  var dialog = document.getElementById('inquiry-success');
+  function openSuccess() {
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', ''); // very old browsers
+    document.body.classList.add('modal-open');
+  }
+  function closeSuccess() {
+    dialog.classList.add('closing');
+    setTimeout(function () {
+      dialog.classList.remove('closing');
+      if (typeof dialog.close === 'function') dialog.close(); else dialog.removeAttribute('open');
+    }, 180);
+  }
+  dialog.addEventListener('close', function () { document.body.classList.remove('modal-open'); });
+  dialog.addEventListener('cancel', function (e) { e.preventDefault(); closeSuccess(); }); // Esc
+  dialog.addEventListener('click', function (e) {
+    if (e.target === dialog || e.target.closest('[data-close]')) return closeSuccess(); // backdrop or close buttons
+    var copy = e.target.closest('[data-copy]');
+    if (!copy) return;
+    var text = document.getElementById(copy.dataset.copy).textContent;
+    var done = function () {
+      copy.textContent = 'Copied';
+      copy.classList.add('done');
+      setTimeout(function () { copy.textContent = 'Copy'; copy.classList.remove('done'); }, 1500);
+    };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () {});
+  });
+
   // Inquiry form
   var form = document.getElementById('inquiry-form');
   var errorEl = form.querySelector('.form-error');
@@ -44,7 +73,8 @@
     }
     var btn = form.querySelector('button[type=submit]');
     btn.disabled = true;
-    btn.textContent = 'Sending…';
+    btn.innerHTML = '<span class="spinner" aria-hidden="true"></span>Sending…';
+    btn.setAttribute('aria-busy', 'true');
     try {
       var res = await fetch('/api/inquiries', {
         method: 'POST',
@@ -57,13 +87,17 @@
       document.getElementById('s-code').textContent = out.accessCode;
       document.getElementById('s-portal').href = '/portal#ref=' + encodeURIComponent(out.ref) + '&code=' + encodeURIComponent(out.accessCode);
       try { localStorage.setItem('cyn_portal', JSON.stringify({ ref: out.ref, code: out.accessCode })); } catch (err) {}
-      form.hidden = true;
-      document.getElementById('inquiry-success').hidden = false;
+      form.reset();
+      btn.disabled = false;
+      btn.textContent = 'Send inquiry';
+      btn.removeAttribute('aria-busy');
+      openSuccess();
     } catch (err) {
       errorEl.textContent = err.message || 'Could not send your inquiry. Please try again.';
       errorEl.hidden = false;
       btn.disabled = false;
       btn.textContent = 'Send inquiry';
+      btn.removeAttribute('aria-busy');
     }
   });
 })();

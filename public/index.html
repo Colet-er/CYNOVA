@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/style.css?v=20261128b">
 </head>
 <body>
 
@@ -250,16 +250,22 @@
       <button class="btn btn-primary btn-block" type="submit">Send inquiry</button>
     </form>
 
-    <div id="inquiry-success" class="success-card" hidden>
-      <div class="check">✓</div>
-      <h3>Thanks, we got your inquiry!</h3>
-      <p>Save these details. You'll need them to open your client portal, chat with our team, and view your payment schedule.</p>
-      <dl>
-        <div><dt>Project reference</dt><dd id="s-ref"></dd></div>
-        <div><dt>Access code</dt><dd id="s-code"></dd></div>
-      </dl>
-      <a id="s-portal" class="btn btn-primary" href="/portal">Open client portal</a>
-    </div>
+    <dialog id="inquiry-success" class="success-modal" aria-labelledby="s-title">
+      <div class="success-card">
+        <button type="button" class="modal-x" data-close aria-label="Close">&times;</button>
+        <div class="check" aria-hidden="true">✓</div>
+        <h3 id="s-title">Thanks, we got your inquiry!</h3>
+        <p>Our team will get back to you shortly. Save these details: you'll need them to open your client portal, chat with us, and view your payment schedule.</p>
+        <dl>
+          <div><dt>Project reference</dt><dd id="s-ref"></dd><button type="button" class="copy" data-copy="s-ref">Copy</button></div>
+          <div><dt>Access code</dt><dd id="s-code"></dd><button type="button" class="copy" data-copy="s-code">Copy</button></div>
+        </dl>
+        <div class="success-actions">
+          <a id="s-portal" class="btn btn-primary" href="/portal">Open client portal</a>
+          <button type="button" class="btn btn-ghost" data-close>Close</button>
+        </div>
+      </div>
+    </dialog>
   </div>
 </section>
 </main>
@@ -272,7 +278,7 @@
   </div>
 </footer>
 
-<script src="/js/track.js"></script>
-<script src="/js/main.js"></script>
+<script src="/js/track.js?v=20261128b"></script>
+<script src="/js/main.js?v=20261128b"></script>
 </body>
 </html>
