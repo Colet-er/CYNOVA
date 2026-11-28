@@ -112,7 +112,8 @@ CREATE TABLE IF NOT EXISTS payments (
   note           TEXT NOT NULL DEFAULT '',
   status         TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','confirmed','rejected')),
   submitted_by   TEXT NOT NULL CHECK (submitted_by IN ('client','admin')),
-  created_at     TEXT NOT NULL DEFAULT (datetime(${NOW}))
+  created_at     TEXT NOT NULL DEFAULT (datetime(${NOW})),
+  confirmed_at   TEXT
 );
 `;
 
@@ -137,6 +138,13 @@ const toRun = (rs) => ({ changes: rs.rowsAffected, lastInsertRowid: rs.lastInser
 async function init() {
   if (!remoteUrl) await client.execute('PRAGMA journal_mode = WAL');
   await client.executeMultiple(SCHEMA);
+
+  // Migrations for databases created before a column existed
+  const cols = (await client.execute('PRAGMA table_info(payments)')).rows.map((r) => r.name);
+  if (!cols.includes('confirmed_at')) {
+    await client.execute('ALTER TABLE payments ADD COLUMN confirmed_at TEXT');
+    await client.execute("UPDATE payments SET confirmed_at = created_at WHERE status = 'confirmed'");
+  }
 
   // Seed the first admin account
   const rs = await client.execute('SELECT COUNT(*) AS c FROM admins');

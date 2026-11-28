@@ -89,10 +89,24 @@
           var st = s.status !== 'paid' && s.due_date < CY.today() ? 'overdue' : s.status;
           return '<tr><td>' + esc(s.label) + '</td><td>' + esc(CY.date(s.due_date)) + '</td><td class="right num">' + money(s.amount) + '</td><td>' + CY.badge(st) + '</td></tr>';
         }).join('') + '</tbody></table></div>' +
+        paymentsList(p.payments) +
         (pending.length ? '<p class="small muted" style="margin:10px 0 0">' + pending.length + ' payment notice(s) awaiting confirmation.</p>' : '') +
         (p.status !== 'paid' ? '<div style="margin-top:12px"><button class="btn btn-sm" data-pay="' + p.id + '">I\'ve made a payment</button></div>' : '') +
         '</div>';
     }).join('');
+  }
+
+  function paymentsList(payments) {
+    if (!payments.length) return '';
+    return '<h4 style="margin:16px 0 6px">Payments &amp; receipts</h4>' +
+      '<div class="table-wrap"><table><thead><tr><th>Date</th><th>For</th><th class="right">Amount</th><th>Status</th><th></th></tr></thead><tbody>' +
+      payments.map(function (x) {
+        return '<tr><td class="small" style="white-space:nowrap">' + esc(CY.date(x.created_at)) + '</td><td class="small">' + esc(x.installment_label || '—') + '</td>' +
+          '<td class="right num" style="white-space:nowrap">' + money(x.amount) + '</td><td>' + CY.badge(x.status) + '</td>' +
+          '<td class="right" style="white-space:nowrap">' + (x.status === 'confirmed'
+            ? '<a class="btn btn-sm btn-light" href="/receipt?id=' + x.id + '" target="_blank" rel="noopener">View receipt</a>'
+            : '') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
   }
 
   function payModal(planId) {

@@ -37,6 +37,7 @@ ADMIN_EMAIL=you@company.com ADMIN_PASSWORD=strong-pass npm start
 | `CURRENCY` | `PHP` | ISO currency code used to display amounts (e.g. `USD`) |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | see above | First admin account (used only when no admin exists yet) |
 | `TURSO_DATABASE_URL` / `TURSO_AUTH_TOKEN` | not set | Turso database. When not set, a local file `data/cynova.db` is used |
+| `COMPANY_ADDRESS`, `COMPANY_EMAIL`, `COMPANY_PHONE`, `COMPANY_WEBSITE`, `COMPANY_TIN` | not set | Business details printed on payment receipts (each line is shown only if set) |
 | `TZ_OFFSET_HOURS` | `8` | Business time zone offset from UTC (8 = Philippine time). Used for timestamps, due dates and stats |
 
 ## How the flow works

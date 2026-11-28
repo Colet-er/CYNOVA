@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="CYNOVA">
+  <defs>
+    <linearGradient id="bars" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#5fb2ff"/>
+      <stop offset="1" stop-color="#1f5bff"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="64" fill="#ffffff"/>
+  <g transform="translate(64 64) scale(0.86)">
+    <path d="M38.3 -32.14 A50 50 0 1 0 38.3 32.14" fill="none" stroke="#0b1638" stroke-width="24"/>
+    <g fill="url(#bars)">
+      <rect x="-26" y="13" width="11" height="14" rx="2"/>
+      <rect x="-11" y="3"  width="11" height="24" rx="2"/>
+      <rect x="4"   y="-9" width="11" height="36" rx="2"/>
+      <rect x="19"  y="-23" width="11" height="50" rx="2"/>
+    </g>
+  </g>
+</svg>

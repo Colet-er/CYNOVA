@@ -128,6 +128,48 @@ async function planDetails(plan) {
 const plansFor = async (inquiryId) =>
   Promise.all((await db.all('SELECT * FROM payment_plans WHERE inquiry_id = ? ORDER BY id DESC', inquiryId)).map(planDetails));
 
+/* ---------------------------------------------------------------- receipts */
+const COMPANY = {
+  name: process.env.COMPANY_NAME || 'CYNOVA',
+  tagline: 'Smart Systems. Real Growth.',
+  address: process.env.COMPANY_ADDRESS || '',
+  email: process.env.COMPANY_EMAIL || '',
+  phone: process.env.COMPANY_PHONE || '',
+  tin: process.env.COMPANY_TIN || '',
+  website: process.env.COMPANY_WEBSITE || '',
+};
+
+/** Receipt for one confirmed payment, or null. `inquiryId` limits it to that client's payments. */
+async function receiptFor(paymentId, inquiryId) {
+  const p = await db.get(`
+    SELECT p.*, pl.project_name, pl.plan_type, pl.months, pl.total_amount, pl.inquiry_id,
+           ins.label AS installment_label, ins.due_date AS installment_due, ins.amount AS installment_amount,
+           i.ref, i.name AS client_name, i.company AS client_company, i.email AS client_email, i.phone AS client_phone
+    FROM payments p
+    JOIN payment_plans pl ON pl.id = p.plan_id
+    JOIN inquiries i ON i.id = pl.inquiry_id
+    LEFT JOIN installments ins ON ins.id = p.installment_id
+    WHERE p.id = ? AND p.status = 'confirmed'`, paymentId);
+  if (!p || (inquiryId != null && p.inquiry_id !== inquiryId)) return null;
+
+  // Totals as of this receipt: confirmed payments on the same plan up to and including this one
+  const upTo = (await db.get(`SELECT COALESCE(SUM(amount),0) AS s FROM payments
+    WHERE plan_id = ? AND status = 'confirmed' AND id <= ?`, p.plan_id, p.id)).s;
+  const issued = p.confirmed_at || p.created_at;
+  return {
+    number: `RCPT-${issued.slice(0, 4)}-${String(p.id).padStart(5, '0')}`,
+    issued_at: issued,
+    paid_at: p.created_at,
+    currency: CURRENCY,
+    company: COMPANY,
+    client: { name: p.client_name, company: p.client_company, email: p.client_email, phone: p.client_phone, ref: p.ref },
+    project: { name: p.project_name, plan_type: p.plan_type, months: p.months, total: p.total_amount },
+    item: { label: p.installment_label || 'Payment', due_date: p.installment_due, amount_due: p.installment_amount },
+    payment: { amount: p.amount, method: p.method, reference: p.reference, note: p.note, recorded_by: p.submitted_by },
+    totals: { paid_to_date: upTo, balance: Math.max(p.total_amount - upTo, 0) },
+  };
+}
+
 /* ================================================================ PUBLIC API */
 app.get('/api/config', (req, res) => res.json({ currency: CURRENCY }));
 
@@ -229,6 +271,12 @@ app.post('/api/portal/:ref/payments', portalAuth, async (req, res) => {
       req.inquiry.id, `[Payment notice] ${money(amount)} via ${method} for "${inst.label}" (ref: ${reference}). Awaiting confirmation.`],
   ]);
   res.json({ ok: true });
+});
+
+app.get('/api/portal/:ref/receipts/:id', portalAuth, async (req, res) => {
+  const r = await receiptFor(Number(req.params.id), req.inquiry.id);
+  if (!r) return res.status(404).json({ error: 'Receipt not found. Receipts are issued once a payment is confirmed.' });
+  res.json(r);
 });
 
 /* ================================================================= ADMIN API */
@@ -488,12 +536,18 @@ app.post('/api/admin/payments', async (req, res) => {
   const amount = toCents(req.body.amount);
   if (!amount || Number.isNaN(amount)) return res.status(400).json({ error: 'Enter a valid amount.' });
   const method = str(req.body.method, 60) || 'Cash';
-  await db.run(`INSERT INTO payments (plan_id, installment_id, amount, method, reference, note, status, submitted_by)
-                VALUES (?, ?, ?, ?, ?, ?, 'confirmed', 'admin')`,
+  await db.run(`INSERT INTO payments (plan_id, installment_id, amount, method, reference, note, status, submitted_by, confirmed_at)
+                VALUES (?, ?, ?, ?, ?, ?, 'confirmed', 'admin', datetime(${NOW}))`,
   inst.plan_id, inst.id, amount, method, str(req.body.reference, 120), str(req.body.note, 500));
   await refreshInstallment(inst.id);
   await systemMessage(inst.inquiry_id, `Payment received: ${money(amount)} via ${method} for "${inst.label}". Thank you!`);
   res.json({ ok: true });
+});
+
+app.get('/api/admin/payments/:id/receipt', async (req, res) => {
+  const r = await receiptFor(Number(req.params.id));
+  if (!r) return res.status(404).json({ error: 'Receipt not found. Receipts are issued for confirmed payments only.' });
+  res.json(r);
 });
 
 app.patch('/api/admin/payments/:id', async (req, res) => {
@@ -502,7 +556,9 @@ app.patch('/api/admin/payments/:id', async (req, res) => {
   if (!p) return res.status(404).json({ error: 'Payment not found.' });
   const status = req.body.status;
   if (!['confirmed', 'rejected', 'pending'].includes(status)) return res.status(400).json({ error: 'Invalid status.' });
-  await db.run('UPDATE payments SET status = ? WHERE id = ?', status, p.id);
+  await db.run(`UPDATE payments SET status = ?,
+                confirmed_at = CASE WHEN ? = 'confirmed' THEN COALESCE(confirmed_at, datetime(${NOW})) ELSE NULL END
+                WHERE id = ?`, status, status, p.id);
   await refreshInstallment(p.installment_id);
   if (status === 'confirmed') await systemMessage(p.inquiry_id, `Payment confirmed: ${money(p.amount)} for "${p.label || 'project'}" (ref: ${p.reference || 'n/a'}). Thank you!`);
   if (status === 'rejected') await systemMessage(p.inquiry_id, `Payment notice of ${money(p.amount)} (ref: ${p.reference || 'n/a'}) could not be verified. Please message us so we can sort it out.`);

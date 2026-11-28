@@ -341,7 +341,10 @@
           '<td>' + badge(p.status) + '<div class="small muted">' + (p.submitted_by === 'client' ? 'by client' : 'by admin') + '</div></td>' +
           '<td class="right" style="white-space:nowrap">' + (p.status === 'pending'
             ? '<button class="btn btn-green btn-sm" data-pay-status="confirmed" data-id="' + p.id + '">Confirm</button> <button class="btn btn-danger btn-sm" data-pay-status="rejected" data-id="' + p.id + '">Reject</button>'
-            : p.status === 'confirmed' ? '<button class="btn btn-light btn-sm" data-pay-status="rejected" data-id="' + p.id + '" title="Mark as not received">Void</button>' : '') +
+            : p.status === 'confirmed'
+              ? '<a class="btn btn-sm" href="/receipt?id=' + p.id + '&admin=1" target="_blank" rel="noopener">Receipt</a> ' +
+                '<button class="btn btn-light btn-sm" data-pay-status="rejected" data-id="' + p.id + '" title="Mark as not received">Void</button>'
+              : '') +
           '</td></tr>';
       }).join('') + '</tbody></table></div>';
   }
